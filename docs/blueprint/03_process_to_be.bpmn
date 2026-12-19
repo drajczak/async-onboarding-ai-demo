@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_TOBE"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_TOBE">
+    <bpmn:participant id="Participant_Employee_TOBE" name="HRIS / Employee / Stakeholder" processRef="Process_Employee_TOBE" />
+    <bpmn:participant id="Participant_Company_TOBE" name="NovaCraft Learning Enablement (TO-BE)" processRef="Process_Company_TOBE" />
+    <bpmn:messageFlow id="MsgFlow_Webhook_TOBE" name="HRIS / Doc Event" sourceRef="Task_Trigger_Event_TOBE" targetRef="Start_TOBE" />
+    <bpmn:messageFlow id="MsgFlow_Delivery_TOBE" name="Slack Nudge / LMS Invite" sourceRef="Task_Publish_Sync_TOBE" targetRef="End_Employee_TOBE" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Employee_TOBE" isExecutable="false">
+    <bpmn:startEvent id="Start_Employee_TOBE" name="New hire or knowledge trigger" />
+    <bpmn:serviceTask id="Task_Trigger_Event_TOBE" name="Emit HRIS or Notion webhook" />
+    <bpmn:endEvent id="End_Employee_TOBE" name="Employee receives onboarding &amp; nudges" />
+    <bpmn:sequenceFlow id="Flow_Emp_1" sourceRef="Start_Employee_TOBE" targetRef="Task_Trigger_Event_TOBE" />
+    <bpmn:sequenceFlow id="Flow_Emp_2" sourceRef="Task_Trigger_Event_TOBE" targetRef="End_Employee_TOBE" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_Company_TOBE" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_TOBE">
+      <bpmn:lane id="Lane_Specialist_TOBE" name="AI Enablement Specialist (HITL-1)">
+        <bpmn:flowNodeRef>Task_HITL_Review_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Boundary_SLA_24h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_HITL_Decision_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Manual_Fallback_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Fallback_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Rejected_TOBE</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Lead_TOBE" name="Learning Enablement Lead (HITL-2 / S53)">
+        <bpmn:flowNodeRef>Task_Escalation_Review_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_HITL2_Decision_TOBE</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Agent_TOBE" name="AI Agent (Claude)">
+        <bpmn:flowNodeRef>Task_Claude_Draft_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Boundary_LLM_Error</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Systems_TOBE" name="Automation &amp; Systems (Make/n8n, Sana LMS, Notion, Slack)">
+        <bpmn:flowNodeRef>Start_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Validate_S39_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_S39_Valid_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_KillSwitch_S54_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Deterministic_Enroll_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Sensitive_S63_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Publish_Sync_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Log_S37_TOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Success_TOBE</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_TOBE" name="Receive HRIS / Notion event" />
+    <bpmn:businessRuleTask id="Task_Validate_S39_TOBE" name="Validate S39 schema &amp; strip PII" />
+    <bpmn:exclusiveGateway id="Gateway_S39_Valid_TOBE" name="S39 contract valid?" />
+    <bpmn:exclusiveGateway id="Gateway_KillSwitch_S54_TOBE" name="ai_enabled == true?" />
+    <bpmn:serviceTask id="Task_Deterministic_Enroll_TOBE" name="Auto-enroll in Sana LMS by role_id" />
+    <bpmn:serviceTask id="Task_Claude_Draft_TOBE" name="Claude: detect doc gaps &amp; draft Notion/nudge" />
+    <bpmn:boundaryEvent id="Boundary_LLM_Error" name="LLM API error / timeout &gt; 30s" attachedToRef="Task_Claude_Draft_TOBE">
+      <bpmn:errorEventDefinition id="ErrorDef_LLM" />
+    </bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Gateway_Sensitive_S63_TOBE" name="HR policy / compliance doc (S63)?" />
+    <bpmn:userTask id="Task_HITL_Review_TOBE" name="HITL-1: Approve draft (Send-and-Wait)" />
+    <bpmn:boundaryEvent id="Boundary_SLA_24h" name="SLA timeout 24h (S53)" attachedToRef="Task_HITL_Review_TOBE">
+      <bpmn:timerEventDefinition id="TimerDef_SLA_24h">
+        <bpmn:timeDuration>PT24H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Gateway_HITL_Decision_TOBE" name="Approved?" />
+    <bpmn:userTask id="Task_Escalation_Review_TOBE" name="HITL-2: Lead review (S53 / S63)" />
+    <bpmn:exclusiveGateway id="Gateway_HITL2_Decision_TOBE" name="Lead approved?" />
+    <bpmn:userTask id="Task_Manual_Fallback_TOBE" name="Manual Fallback Queue (S54 / S39)" />
+    <bpmn:serviceTask id="Task_Publish_Sync_TOBE" name="Publish Notion update &amp; send Slack nudge" />
+    <bpmn:serviceTask id="Task_Log_S37_TOBE" name="Write S37 decision log (ISO 42001 aligned)" />
+
+    <bpmn:endEvent id="End_Success_TOBE" name="Onboarding &amp; knowledge synced" />
+    <bpmn:endEvent id="End_Fallback_TOBE" name="Handled via manual fallback (S54)" />
+    <bpmn:endEvent id="End_Rejected_TOBE" name="Draft rejected &amp; logged for S64" />
+
+    <bpmn:sequenceFlow id="Flow_TOBE_1" sourceRef="Start_TOBE" targetRef="Task_Validate_S39_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_2" sourceRef="Task_Validate_S39_TOBE" targetRef="Gateway_S39_Valid_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_3" name="No (fail-closed)" sourceRef="Gateway_S39_Valid_TOBE" targetRef="Task_Manual_Fallback_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_4" name="Yes (valid)" sourceRef="Gateway_S39_Valid_TOBE" targetRef="Task_Deterministic_Enroll_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_5" name="No (ai_enabled = false)" sourceRef="Gateway_KillSwitch_S54_TOBE" targetRef="Task_Manual_Fallback_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_6" name="Yes (AI active)" sourceRef="Gateway_KillSwitch_S54_TOBE" targetRef="Task_Claude_Draft_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_7" sourceRef="Task_Deterministic_Enroll_TOBE" targetRef="Gateway_KillSwitch_S54_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_8" sourceRef="Boundary_LLM_Error" targetRef="Task_Manual_Fallback_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_9" sourceRef="Task_Claude_Draft_TOBE" targetRef="Gateway_Sensitive_S63_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_10" name="Yes (sensitive S63)" sourceRef="Gateway_Sensitive_S63_TOBE" targetRef="Task_Escalation_Review_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_11" name="No (standard)" sourceRef="Gateway_Sensitive_S63_TOBE" targetRef="Task_HITL_Review_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_12" sourceRef="Boundary_SLA_24h" targetRef="Task_Escalation_Review_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_13" sourceRef="Task_HITL_Review_TOBE" targetRef="Gateway_HITL_Decision_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_14" name="Approved" sourceRef="Gateway_HITL_Decision_TOBE" targetRef="Task_Publish_Sync_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_15" name="Rejected" sourceRef="Gateway_HITL_Decision_TOBE" targetRef="End_Rejected_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_16" sourceRef="Task_Publish_Sync_TOBE" targetRef="Task_Log_S37_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_17" sourceRef="Task_Log_S37_TOBE" targetRef="End_Success_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_18" sourceRef="Task_Manual_Fallback_TOBE" targetRef="End_Fallback_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_19" sourceRef="Task_Escalation_Review_TOBE" targetRef="Gateway_HITL2_Decision_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_20" name="Approved (S53/S63)" sourceRef="Gateway_HITL2_Decision_TOBE" targetRef="Task_Publish_Sync_TOBE" />
+    <bpmn:sequenceFlow id="Flow_TOBE_21" name="Rejected (S53/S63)" sourceRef="Gateway_HITL2_Decision_TOBE" targetRef="End_Rejected_TOBE" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_TOBE">
+    <bpmndi:BPMNPlane id="BPMNPlane_TOBE" bpmnElement="Collaboration_TOBE">
+      <bpmndi:BPMNShape id="Shape_Pool_Emp_TOBE" bpmnElement="Participant_Employee_TOBE" isHorizontal="true">
+        <dc:Bounds x="80" y="40" width="1360" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Emp_TOBE" bpmnElement="Start_Employee_TOBE">
+        <dc:Bounds x="140" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Trigger_TOBE" bpmnElement="Task_Trigger_Event_TOBE">
+        <dc:Bounds x="230" y="65" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Emp_TOBE" bpmnElement="End_Employee_TOBE">
+        <dc:Bounds x="1200" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_Company_TOBE" bpmnElement="Participant_Company_TOBE" isHorizontal="true">
+        <dc:Bounds x="80" y="200" width="1360" height="620" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Spec_TOBE" bpmnElement="Lane_Specialist_TOBE" isHorizontal="true">
+        <dc:Bounds x="110" y="200" width="1330" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Lead_TOBE" bpmnElement="Lane_Lead_TOBE" isHorizontal="true">
+        <dc:Bounds x="110" y="370" width="1330" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Agent_TOBE" bpmnElement="Lane_Agent_TOBE" isHorizontal="true">
+        <dc:Bounds x="110" y="490" width="1330" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Systems_TOBE" bpmnElement="Lane_Systems_TOBE" isHorizontal="true">
+        <dc:Bounds x="110" y="630" width="1330" height="190" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_TOBE" bpmnElement="Start_TOBE">
+        <dc:Bounds x="150" y="702" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Validate_S39" bpmnElement="Task_Validate_S39_TOBE">
+        <dc:Bounds x="230" y="680" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_S39" bpmnElement="Gateway_S39_Valid_TOBE" isMarkerVisible="true">
+        <dc:Bounds x="410" y="695" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_S54" bpmnElement="Gateway_KillSwitch_S54_TOBE" isMarkerVisible="true">
+        <dc:Bounds x="500" y="695" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Enroll" bpmnElement="Task_Deterministic_Enroll_TOBE">
+        <dc:Bounds x="590" y="680" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Claude" bpmnElement="Task_Claude_Draft_TOBE">
+        <dc:Bounds x="590" y="520" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Boundary_LLM" bpmnElement="Boundary_LLM_Error">
+        <dc:Bounds x="642" y="502" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_S63" bpmnElement="Gateway_Sensitive_S63_TOBE" isMarkerVisible="true">
+        <dc:Bounds x="770" y="695" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_HITL" bpmnElement="Task_HITL_Review_TOBE">
+        <dc:Bounds x="750" y="245" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Boundary_SLA" bpmnElement="Boundary_SLA_24h">
+        <dc:Bounds x="802" y="307" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_HITL" bpmnElement="Gateway_HITL_Decision_TOBE" isMarkerVisible="true">
+        <dc:Bounds x="930" y="260" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Rejected" bpmnElement="End_Rejected_TOBE">
+        <dc:Bounds x="1040" y="220" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Fallback" bpmnElement="Task_Manual_Fallback_TOBE">
+        <dc:Bounds x="455" y="245" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Fallback" bpmnElement="End_Fallback_TOBE">
+        <dc:Bounds x="630" y="267" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Escalation" bpmnElement="Task_Escalation_Review_TOBE">
+        <dc:Bounds x="750" y="390" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_HITL2" bpmnElement="Gateway_HITL2_Decision_TOBE" isMarkerVisible="true">
+        <dc:Bounds x="930" y="405" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Publish" bpmnElement="Task_Publish_Sync_TOBE">
+        <dc:Bounds x="1020" y="680" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Log" bpmnElement="Task_Log_S37_TOBE">
+        <dc:Bounds x="1200" y="680" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Success" bpmnElement="End_Success_TOBE">
+        <dc:Bounds x="1380" y="702" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_Emp_1" bpmnElement="Flow_Emp_1">
+        <di:waypoint x="176" y="105" />
+        <di:waypoint x="230" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Emp_2" bpmnElement="Flow_Emp_2">
+        <di:waypoint x="370" y="105" />
+        <di:waypoint x="1200" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Msg_Webhook" bpmnElement="MsgFlow_Webhook_TOBE">
+        <di:waypoint x="300" y="145" />
+        <di:waypoint x="168" y="702" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Msg_Delivery" bpmnElement="MsgFlow_Delivery_TOBE">
+        <di:waypoint x="1090" y="680" />
+        <di:waypoint x="1218" y="123" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_TOBE_1" bpmnElement="Flow_TOBE_1">
+        <di:waypoint x="186" y="720" />
+        <di:waypoint x="230" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_2" bpmnElement="Flow_TOBE_2">
+        <di:waypoint x="370" y="720" />
+        <di:waypoint x="410" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_3" bpmnElement="Flow_TOBE_3">
+        <di:waypoint x="435" y="695" />
+        <di:waypoint x="525" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_4" bpmnElement="Flow_TOBE_4">
+        <di:waypoint x="460" y="720" />
+        <di:waypoint x="500" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_5" bpmnElement="Flow_TOBE_5">
+        <di:waypoint x="525" y="695" />
+        <di:waypoint x="525" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_6" bpmnElement="Flow_TOBE_6">
+        <di:waypoint x="550" y="720" />
+        <di:waypoint x="590" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_7" bpmnElement="Flow_TOBE_7">
+        <di:waypoint x="660" y="680" />
+        <di:waypoint x="660" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_8" bpmnElement="Flow_TOBE_8">
+        <di:waypoint x="660" y="502" />
+        <di:waypoint x="525" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_9" bpmnElement="Flow_TOBE_9">
+        <di:waypoint x="730" y="560" />
+        <di:waypoint x="795" y="695" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_10" bpmnElement="Flow_TOBE_10">
+        <di:waypoint x="795" y="695" />
+        <di:waypoint x="820" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_11" bpmnElement="Flow_TOBE_11">
+        <di:waypoint x="795" y="695" />
+        <di:waypoint x="820" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_12" bpmnElement="Flow_TOBE_12">
+        <di:waypoint x="820" y="343" />
+        <di:waypoint x="820" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_13" bpmnElement="Flow_TOBE_13">
+        <di:waypoint x="890" y="285" />
+        <di:waypoint x="930" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_14" bpmnElement="Flow_TOBE_14">
+        <di:waypoint x="955" y="310" />
+        <di:waypoint x="1090" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_15" bpmnElement="Flow_TOBE_15">
+        <di:waypoint x="955" y="260" />
+        <di:waypoint x="1040" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_16" bpmnElement="Flow_TOBE_16">
+        <di:waypoint x="1160" y="720" />
+        <di:waypoint x="1200" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_17" bpmnElement="Flow_TOBE_17">
+        <di:waypoint x="1340" y="720" />
+        <di:waypoint x="1380" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_18" bpmnElement="Flow_TOBE_18">
+        <di:waypoint x="595" y="285" />
+        <di:waypoint x="630" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_19" bpmnElement="Flow_TOBE_19">
+        <di:waypoint x="890" y="430" />
+        <di:waypoint x="930" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_20" bpmnElement="Flow_TOBE_20">
+        <di:waypoint x="980" y="430" />
+        <di:waypoint x="1090" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_TOBE_21" bpmnElement="Flow_TOBE_21">
+        <di:waypoint x="980" y="430" />
+        <di:waypoint x="1058" y="256" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

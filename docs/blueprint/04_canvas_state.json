@@ -1,0 +1,149 @@
+{
+  "metadata": {
+    "workflow_name": "Async Onboarding & Learning Knowledge Orchestration",
+    "named_owner": "Learning Enablement Lead (NovaCraft — simulated)",
+    "industry": "Creative Operations / Enterprise SaaS & Services",
+    "deployment_stage": "new design",
+    "complexity": "hybrid team",
+    "layer_order_mode": "safety-first"
+  },
+  "discovery": {
+    "eu_ai_act_risk": "minimal",
+    "impact_feasibility_quadrant": "quick_win",
+    "pillars_summary": {
+      "volume_per_month": 75,
+      "peak_volume_per_month": 110,
+      "baseline_effort_hours_per_month": 140,
+      "capacity_recovered_hours_per_month": 91,
+      "capex_eur": 12800,
+      "opex_eur_per_month": 290,
+      "operator_rate_eur_per_h": 65,
+      "lead_rate_eur_per_h": 95,
+      "stack": ["Claude", "Notion", "Sana LMS", "Slack", "Make/n8n", "HRIS"]
+    }
+  },
+  "bpmn": {
+    "as_is_file": "02_process_as_is.bpmn",
+    "to_be_file": "03_process_to_be.bpmn"
+  },
+  "layers_6s": {
+    "S1_source": {
+      "S11_intent": "Automate role-based Sana LMS enrollments, onboarding reminders, and Claude-assisted Notion knowledge drafts for NovaCraft's remote teams (simulated demo for a hypothetical creative-operations company), while keeping all publishing and policy decisions strictly human-approved (out of scope: autonomous HR policy edits or unreviewed publishing).",
+      "S12_core_value": [
+        "Instructional design judgment and curriculum empathy",
+        "Cross-functional stakeholder discovery and ambiguity resolution",
+        "Brand-voice and cultural nuance calibration for global remote teams",
+        "Strategic L&D prioritization aligned with the CreativeHub workspace and BrandKit AI updates"
+      ],
+      "S13_human_team": "AI Enablement & Learning Specialist shifts from manual enrollment admin and Slack chasing (140 h/mo) to high-leverage instructional design, Claude workflow prototyping, and exception curation (49 h/mo ops + 91 h/mo freed for strategic enablement).",
+      "S14_atrophy_risks": "Risk: instructional design and technical writing atrophy from over-relying on Claude drafts. Mitigation: mandatory human-authored learning objectives before prompting, weekly peer review of 5 random Notion pages, and monthly manual curriculum design workshops."
+    },
+    "S2_success": {
+      "S21_outcome": "Every new hire receives accurate Sana LMS paths on day 1 and trusted, up-to-date Notion onboarding docs without manual spreadsheet tracking or Slack chasing.",
+      "S22_audience": "Primary: New hires and internal learners (consume Sana LMS paths and Notion docs). Secondary: AI Enablement & Learning Specialist (approves drafts in HITL-1) and Learning Enablement Lead (handles S53 SLA escalations and S63 policy reviews).",
+      "S23_context": "NovaCraft (hypothetical global remote creative-operations company) operates with 700+ team members across 60+ countries. Product and AI workflows (CreativeHub workspace, BrandKit AI) evolve rapidly, so stale onboarding docs immediately trigger repeat Slack escalations (22/mo baseline) and missed milestones (24% overdue rate).",
+      "S24_quality_bar": "Good: Role-accurate Sana LMS enrollment within 15 min of HRIS trigger, Notion draft citing exact source commits/SOPs with zero PII, approved by HITL-1 within 24h. Bad: Auto-publishing unverified policy text, enrolling wrong role_id, or sending generic Slack spam without role context.",
+      "S25_business_target": "Recover 91 h/month of L&D capacity (simulated; 65% reduction from 140 h/mo, accounting for ~12 h/mo HITL review time), cut overdue onboarding milestones from 24% to <= 8%, and reduce stale-doc Slack escalations from 22/mo to <= 5/mo (~2.3 months payback on simulated capacity value)."
+    },
+    "S3_safety": {
+      "S31_named_owner": "Learning Enablement Lead (NovaCraft — simulated) — accountable for business outcomes, HITL-2 escalation, and AI risk; co-signed with IT & Security Lead for PII/access governance.",
+      "S32_constraints": [
+        "NEVER auto-publish to Notion or Sana LMS without blocking HITL approval",
+        "NEVER send raw employee PII (email, full_name, compensation, national ID / bank details) or employee_id / slack_user_id to Claude API",
+        "NEVER modify HR legal, compensation, or compliance policies without HITL-2 (S63)",
+        "NEVER silently drop an overdue HITL review; always escalate via S53 timer"
+      ],
+      "S33_safety_bar": "0 unauthorized auto-publishes; 100% of outbound PII fields (email, full_name, compensation, national ID / bank details) stripped/pseudonymized before Claude API calls; < 2% S39 schema validation failure rate; 100% of HITL timeouts routed to S53 escalation.",
+      "S34_validation_checklist": [
+        "Verify role_id exists in approved Sana LMS mapping dictionary (no hardcoded fallback)",
+        "Confirm PII scrubber removed email, full_name, compensation, and national ID / bank details, and kept employee_id/slack_user_id out of Claude",
+        "Check Claude output JSON against Notion/Slack schema and EMEA PII regex (email, phone, IBAN)",
+        "Verify Art. 50 EU AI Act transparency label on AI-drafted learning nudges"
+      ],
+      "S35_explainability": "Every enrollment, draft, and HITL decision records input hash, matched role_id, source Notion page IDs, Claude model/prompt version, and reviewer decision in S37 decision log.",
+      "S36_tech_vs_human_gate": "Technical gates (code/deterministic): S39 schema validation, PII stripping, ai_enabled kill-switch (S54), role_id lookup, output JSON schema check. Human gates (HITL): approval of Claude-drafted Notion updates and custom nudges (HITL-1, 24h SLA) and HR/compliance policy changes (HITL-2, S63).",
+      "S37_decision_log": "Append-only structured audit log (aligned with ISO/IEC 42001 accountability principles) storing event_id, timestamp, role_id, action_type, gate_result, reviewer_id, and SLA elapsed time; retained 12 months.",
+      "S38_access_scope": "Least privilege: HRIS read-only webhook; Sana LMS scoped to enrollment & completion read/write; Notion scoped to Learning Enablement workspace drafts only (no production publish without HITL token); Slack scoped to dedicated L&D channels and onboarding DMs.",
+      "S39_input_contract": "Required fields per event_type: hire/role_change require employee_id, slack_user_id, role_id (in Sana LMS dictionary), start_date (ISO-8601), region; doc_update requires source_doc_id and doc_tags. Fail-closed: missing, malformed, or NaN inputs immediately set status=PAUSE and route to Manual Fallback Queue (S54) with alert to AI Enablement Specialist within 4h.",
+      "S3A_retirement_criteria": "Retire or rebuild workflow if: (1) first-pass HITL approval rate stays < 70% for 14 consecutive days, (2) Sana LMS or Notion API breaking change invalidates > 20% of syncs, or (3) 1 unauthorized auto-publish occurs."
+    },
+    "S4_steering": {
+      "S41_decision_rights": {
+        "autonomous": [
+          "S39 schema & PII validation",
+          "Standard Sana LMS enrollment by verified role_id",
+          "Deterministic due-date Slack reminder scheduling"
+        ],
+        "human_approval_hitl_1": [
+          "Publishing Claude-drafted Notion page updates",
+          "Sending personalized AI-drafted onboarding nudges"
+        ],
+        "escalation_hitl_2_s53": [
+          "HITL-1 SLA timeout > 24h",
+          "HR policy, legal, or compliance doc updates (S63)",
+          "Repeated S39 validation failures (> 3/day)"
+        ]
+      },
+      "S42_dependencies": {
+        "upstream": [
+          "HRIS new-hire/role-change webhook accuracy",
+          "Sana LMS role-to-course mapping table",
+          "Notion API availability & page permissions"
+        ],
+        "downstream": [
+          "New-hire Day-1 readiness & 30-day ramp time",
+          "Sana LMS completion compliance reporting",
+          "Internal Notion knowledge trust across 700+ team members across 60+ countries"
+        ]
+      },
+      "autonomy_level": "human_in_the_loop"
+    },
+    "S5_switch": {
+      "S51_exception_table": [
+        {
+          "trigger": "Missing/NaN HRIS field or unknown role_id (S39)",
+          "owner": "AI Enablement & Learning Specialist",
+          "sla": "4h",
+          "action": "PAUSE and route to Manual Fallback Queue"
+        },
+        {
+          "trigger": "Claude API error or timeout > 30s",
+          "owner": "AI Enablement & Learning Specialist",
+          "sla": "4h",
+          "action": "PAUSE AI drafting; complete deterministic LMS enroll and route doc draft to Manual Fallback"
+        },
+        {
+          "trigger": "HITL-1 approval timeout (PT24H)",
+          "owner": "Learning Enablement Lead (S53)",
+          "sla": "12h",
+          "action": "PAUSE publish; escalate to Learning Enablement Lead via Slack & task queue"
+        },
+        {
+          "trigger": "HR policy / compliance doc change (S63)",
+          "owner": "Learning Enablement Lead + HR/Legal",
+          "sla": "24h",
+          "action": "PAUSE; bypass HITL-1 and route directly to HITL-2 Lead review"
+        }
+      ],
+      "S52_default_state": "PAUSE",
+      "S53_secondary_escalation": "If AI Enablement & Learning Specialist does not respond within PT24H on HITL-1, timer boundaryEvent escalates the pending draft to Learning Enablement Lead (12h SLA). If Lead is OOO, route to designated People Ops Backup.",
+      "S54_manual_fallback": "Global feature flag ai_enabled=false disables Claude drafting immediately (fail-closed). Deterministic Sana LMS enrollment continues if S39 passes, or all events route to the Manual Fallback Queue in Notion with a 4h SLA runbook."
+    },
+    "S6_sharpen": {
+      "S61_spot_check": "Weekly random audit of 5 completed onboarding journeys and 5 approved Notion updates by Learning Enablement Lead to verify factual accuracy and tone.",
+      "S62_automated_validation": "Pre-delivery assertions: JSON schema check, PII regex/entity scan (0 leaks), Notion block-length limits, and valid Sana LMS course IDs before presenting to HITL-1.",
+      "S63_expert_review": "Mandatory HITL-2 (Learning Enablement Lead + HR/Legal) for any document tagged HR-Policy, Security, Compensation, or EU/US Compliance.",
+      "S64_post_incident": "Every HITL rejection, S39 failure, or S53 timeout generates a structured post-incident tag ('Solve for N, Not for 1') reviewed in a bi-weekly 30-min retro to update prompts, role dictionaries, or validation rules.",
+      "S65_drift_monitor": "Baseline: >= 85% first-pass HITL-1 approval rate. Alert threshold: < 75% approval over a 7-day rolling window or > 3 manual overrides/week -> trigger prompt/context calibration and S64 review.",
+      "S66_human_layer_index": "Track monthly ratio of strategic L&D hours (curriculum design, stakeholder coaching) vs. admin ops hours, plus team confidence survey (target: >= 80% team reports higher creative/strategic focus).",
+      "S67_governance_metrics": [
+        "Monthly event volume (target ~75, peak 110)",
+        "S39 error & fallback rate (target < 2%)",
+        "Exception & S53 timeout count (target <= 5%)",
+        "HITL override/rejection rate (target < 15%)",
+        "Human Layer Index (strategic vs admin hours ratio)"
+      ],
+      "S68_business_indicator": "Net capacity recovered >= 91 h/month (simulated; 65% ops reduction), overdue onboarding milestones <= 8% (down from 24%), and stale-doc Slack escalations <= 5/month (down from 22)."
+    }
+  }
+}

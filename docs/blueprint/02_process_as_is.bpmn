@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_ASIS"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_ASIS">
+    <bpmn:participant id="Participant_HRIS_ASIS" name="HRIS / New Hire / Stakeholder" processRef="Process_HRIS_ASIS" />
+    <bpmn:participant id="Participant_LD_ASIS" name="NovaCraft L&amp;D Operations (AS-IS)" processRef="Process_LD_ASIS" />
+    <bpmn:messageFlow id="MsgFlow_Intake_ASIS" name="Hire / Doc Request" sourceRef="Task_Send_Request_ASIS" targetRef="Start_LD_ASIS" />
+    <bpmn:messageFlow id="MsgFlow_Nudge_ASIS" name="Manual Slack Reminder" sourceRef="Task_Manual_Nudge_ASIS" targetRef="End_HRIS_ASIS" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_HRIS_ASIS" isExecutable="false">
+    <bpmn:startEvent id="Start_HRIS_ASIS" name="New hire or doc change" />
+    <bpmn:userTask id="Task_Send_Request_ASIS" name="Send ad-hoc Slack / email request" />
+    <bpmn:endEvent id="End_HRIS_ASIS" name="Learner receives manual nudge" />
+    <bpmn:sequenceFlow id="Flow_HRIS_1" sourceRef="Start_HRIS_ASIS" targetRef="Task_Send_Request_ASIS" />
+    <bpmn:sequenceFlow id="Flow_HRIS_2" sourceRef="Task_Send_Request_ASIS" targetRef="End_HRIS_ASIS" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_LD_ASIS" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ASIS">
+      <bpmn:lane id="Lane_Specialist_ASIS" name="AI Enablement &amp; Learning Specialist">
+        <bpmn:flowNodeRef>Start_LD_ASIS</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Check_Role_ASIS</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Type_ASIS</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Manual_Enroll_ASIS</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Manual_Notion_ASIS</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Manual_Nudge_ASIS</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_LD_ASIS</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Lead_ASIS" name="Learning Enablement Lead">
+        <bpmn:flowNodeRef>Task_Resolve_Escalation_ASIS</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Escalated_ASIS</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_LD_ASIS" name="Receive L&amp;D request" />
+    <bpmn:userTask id="Task_Check_Role_ASIS" name="Manually verify role &amp; docs in Slack/HRIS" />
+    <bpmn:exclusiveGateway id="Gateway_Type_ASIS" name="Request type?" />
+    <bpmn:userTask id="Task_Manual_Enroll_ASIS" name="Manually enroll in Sana LMS &amp; track sheet" />
+    <bpmn:userTask id="Task_Manual_Notion_ASIS" name="Manually hunt &amp; update stale Notion pages" />
+    <bpmn:userTask id="Task_Manual_Nudge_ASIS" name="Send manual Slack follow-ups (overdue 24%)" />
+    <bpmn:userTask id="Task_Resolve_Escalation_ASIS" name="Handle repeat Slack escalations (22/mo)" />
+    <bpmn:endEvent id="End_LD_ASIS" name="Onboarding / doc update closed" />
+    <bpmn:endEvent id="End_Escalated_ASIS" name="Escalation resolved manually" />
+
+    <bpmn:sequenceFlow id="Flow_ASIS_1" sourceRef="Start_LD_ASIS" targetRef="Task_Check_Role_ASIS" />
+    <bpmn:sequenceFlow id="Flow_ASIS_2" sourceRef="Task_Check_Role_ASIS" targetRef="Gateway_Type_ASIS" />
+    <bpmn:sequenceFlow id="Flow_ASIS_3" name="New hire onboarding" sourceRef="Gateway_Type_ASIS" targetRef="Task_Manual_Enroll_ASIS" />
+    <bpmn:sequenceFlow id="Flow_ASIS_4" name="Knowledge update" sourceRef="Gateway_Type_ASIS" targetRef="Task_Manual_Notion_ASIS" />
+    <bpmn:sequenceFlow id="Flow_ASIS_5" sourceRef="Task_Manual_Enroll_ASIS" targetRef="Task_Manual_Nudge_ASIS" />
+    <bpmn:sequenceFlow id="Flow_ASIS_6" sourceRef="Task_Manual_Notion_ASIS" targetRef="Task_Resolve_Escalation_ASIS" />
+    <bpmn:sequenceFlow id="Flow_ASIS_7" sourceRef="Task_Manual_Nudge_ASIS" targetRef="End_LD_ASIS" />
+    <bpmn:sequenceFlow id="Flow_ASIS_8" sourceRef="Task_Resolve_Escalation_ASIS" targetRef="End_Escalated_ASIS" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ASIS">
+    <bpmndi:BPMNPlane id="BPMNPlane_ASIS" bpmnElement="Collaboration_ASIS">
+      <bpmndi:BPMNShape id="Shape_Pool_HRIS_ASIS" bpmnElement="Participant_HRIS_ASIS" isHorizontal="true">
+        <dc:Bounds x="100" y="60" width="980" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_HRIS_ASIS" bpmnElement="Start_HRIS_ASIS">
+        <dc:Bounds x="160" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Send_Request_ASIS" bpmnElement="Task_Send_Request_ASIS">
+        <dc:Bounds x="250" y="90" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_HRIS_ASIS" bpmnElement="End_HRIS_ASIS">
+        <dc:Bounds x="860" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_LD_ASIS" bpmnElement="Participant_LD_ASIS" isHorizontal="true">
+        <dc:Bounds x="100" y="230" width="980" height="320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Specialist_ASIS" bpmnElement="Lane_Specialist_ASIS" isHorizontal="true">
+        <dc:Bounds x="130" y="230" width="950" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Lead_ASIS" bpmnElement="Lane_Lead_ASIS" isHorizontal="true">
+        <dc:Bounds x="130" y="430" width="950" height="120" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start_LD_ASIS" bpmnElement="Start_LD_ASIS">
+        <dc:Bounds x="170" y="312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Check_Role_ASIS" bpmnElement="Task_Check_Role_ASIS">
+        <dc:Bounds x="250" y="290" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Type_ASIS" bpmnElement="Gateway_Type_ASIS" isMarkerVisible="true">
+        <dc:Bounds x="430" y="305" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Manual_Enroll_ASIS" bpmnElement="Task_Manual_Enroll_ASIS">
+        <dc:Bounds x="530" y="250" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Manual_Notion_ASIS" bpmnElement="Task_Manual_Notion_ASIS">
+        <dc:Bounds x="530" y="345" width="140" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Manual_Nudge_ASIS" bpmnElement="Task_Manual_Nudge_ASIS">
+        <dc:Bounds x="720" y="250" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_LD_ASIS" bpmnElement="End_LD_ASIS">
+        <dc:Bounds x="920" y="272" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Resolve_Escalation_ASIS" bpmnElement="Task_Resolve_Escalation_ASIS">
+        <dc:Bounds x="720" y="450" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Escalated_ASIS" bpmnElement="End_Escalated_ASIS">
+        <dc:Bounds x="920" y="472" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_HRIS_1" bpmnElement="Flow_HRIS_1">
+        <di:waypoint x="196" y="130" />
+        <di:waypoint x="250" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_HRIS_2" bpmnElement="Flow_HRIS_2">
+        <di:waypoint x="390" y="130" />
+        <di:waypoint x="860" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Msg_Intake_ASIS" bpmnElement="MsgFlow_Intake_ASIS">
+        <di:waypoint x="320" y="170" />
+        <di:waypoint x="188" y="312" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Msg_Nudge_ASIS" bpmnElement="MsgFlow_Nudge_ASIS">
+        <di:waypoint x="790" y="250" />
+        <di:waypoint x="878" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ASIS_1" bpmnElement="Flow_ASIS_1">
+        <di:waypoint x="206" y="330" />
+        <di:waypoint x="250" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ASIS_2" bpmnElement="Flow_ASIS_2">
+        <di:waypoint x="390" y="330" />
+        <di:waypoint x="430" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ASIS_3" bpmnElement="Flow_ASIS_3">
+        <di:waypoint x="480" y="330" />
+        <di:waypoint x="530" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ASIS_4" bpmnElement="Flow_ASIS_4">
+        <di:waypoint x="480" y="330" />
+        <di:waypoint x="530" y="382" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ASIS_5" bpmnElement="Flow_ASIS_5">
+        <di:waypoint x="670" y="290" />
+        <di:waypoint x="720" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ASIS_6" bpmnElement="Flow_ASIS_6">
+        <di:waypoint x="670" y="382" />
+        <di:waypoint x="720" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ASIS_7" bpmnElement="Flow_ASIS_7">
+        <di:waypoint x="860" y="290" />
+        <di:waypoint x="920" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ASIS_8" bpmnElement="Flow_ASIS_8">
+        <di:waypoint x="860" y="490" />
+        <di:waypoint x="920" y="490" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
